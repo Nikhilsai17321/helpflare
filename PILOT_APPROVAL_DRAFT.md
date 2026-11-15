@@ -19,7 +19,7 @@ Approval is requested to run a small, read-only evaluation of HelpFlare's curren
 |---|---|
 | Evaluator reads the production catalogue without writing to it | Verified: evaluator uses a catalogue `SELECT`; production SQLite checksum was unchanged after reading all four entries. |
 | Matcher and catalogue are checked against the frozen snapshot | Implemented and tested: exact catalogue comparison and required source checksums run before the pilot CSV is read. |
-| Frozen source checksums and catalogue version are recorded | Checksums and catalogue version are in `nlp_pilot_freeze.json`; evaluator computes matcher/catalogue IDs for pilot output. The project has no Git repository, so version control is not yet satisfied. |
+| Frozen source checksums and catalogue version are recorded | Checksums and catalogue version are in `nlp_pilot_freeze.json`; evaluator computes matcher/catalogue IDs for pilot output. Matcher, catalogue snapshot, evaluator, tests, and clients are now in local Git history (`813e5a6`, `0eb3dbf`). Completed and human-review CSVs are excluded. |
 | Sensitive descriptions are not printed in evaluator output | Code/test check: pilot mismatch output uses opaque case IDs; invalid user-supplied labels are no longer echoed. Deployment log destinations still need review. |
 | Evaluation CSV shape, consent, de-identification, labels, and reviewer codes are validated | Implemented and tested, including bounded text fields, consent/de-identification attestations, distinct reviewer IDs, exact labels, and adjudication. |
 | Reviewer independence and access restrictions | Distinct reviewer codes are enforced; actual blind review and restricted storage/access remain human checks. |
@@ -31,7 +31,7 @@ Approval is requested to run a small, read-only evaluation of HelpFlare's curren
 
 The status table is an engineering work record, not evidence of supervisor approval. Any item marked pending must be completed before pilot execution.
 
-The pilot gate's approval and NCS review fields are local declarations in the freeze JSON, not signed credentials. They prevent accidental runs with pending status or changed files; they are not tamper-proof evidence. Restrict write access to the project and freeze file, and retain the completed signed approval separately before any pilot.
+The pilot gate's approval and NCS review fields are local declarations in the freeze JSON, not signed credentials. They prevent accidental runs with pending status or changed files; they are not tamper-proof evidence. The Git repository has no remote backup. Restrict write access to the project and freeze file, and retain the completed signed approval separately in an approved restricted location before any pilot.
 
 The current catalogue includes ePASS, Cheyutha, PMAY-U 2.0, and National Career Service (NCS). NCS is a newly added employment and career-service lead; its source and wording have been checked against the official NCS portal, but its usefulness and match quality have not yet been independently reviewed by pilot reviewers. Include it as a candidate label only after reviewers confirm the entry and the catalogue snapshot is refreshed. The official NCS site says registration, job applications, and interview processing are free; it also links to an AI Resume Builder. The HelpFlare entry warns users not to pay recruitment fees.
 
