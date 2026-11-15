@@ -68,6 +68,11 @@ CONCEPT_ALIASES = {
         "purchase an apartment", "apartment purchase", "rental flat", "affordable rental flat", "flat for rent",
         "constructing an urban home", "urban home construction",
     ),
+    "employment_career_support": (
+        "job search", "find a job", "finding a job", "job matching", "employment support",
+        "job opportunity", "career counselling", "career guidance", "job fair", "resume help",
+        "improving my resume", "resume builder", "cv help",
+    ),
 }
 
 EPASS = "Telangana ePASS Post Matric Scholarships"

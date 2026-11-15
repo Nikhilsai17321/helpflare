@@ -112,6 +112,19 @@ class PilotEvaluationChecks(unittest.TestCase):
             with self.subTest(description=description):
                 self.assertEqual(extract_need_concepts(description), expected)
 
+    def test_concept_experiment_matches_ncs_job_and_resume_needs(self):
+        programs = [{
+            "name": "National Career Service (NCS)",
+            "needs": ["job search", "improving my resume", "job fair"],
+            "regions": [],
+        }]
+        description = "I need help finding a job and improving my resume."
+        self.assertEqual(extract_need_concepts(description), {"employment_career_support"})
+        self.assertEqual(
+            _candidate_names(description, programs, experiment=True),
+            {"National Career Service (NCS)"},
+        )
+
     def write_pilot(self, rows):
         temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(temp_dir.cleanup)

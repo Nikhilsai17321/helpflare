@@ -74,9 +74,9 @@ If Docker is unavailable, continue with SQLite for the first demo. To switch dat
 ## Publish verified catalogue records
 
 1. Open `http://127.0.0.1:5000/admin`.
-3. Add the program's official name, description, region, situation phrases, eligibility checks, document list, official HTTPS URL, and the date you checked it. Choose a structured screening profile only when that profile matches the verified program rules; otherwise leave it on manual confirmation.
-4. Publish. Open website sessions receive the catalogue update and refresh their current results.
-5. Delete the illustrative examples after adding real entries.
+2. Add the program's official name, description, region, situation phrases, eligibility checks, document list, official HTTPS URL, and the date you checked it. Choose a structured screening profile only when that profile matches the verified program rules; otherwise leave it on manual confirmation.
+3. Publish. Open website sessions receive the catalogue update and refresh their current results.
+4. Delete the illustrative examples after adding real entries.
 
 There is no user sign-in. Admin reads and edits require the configured shared password and a CSRF token. Use a long, unique password and keep the server on a trusted network; enable `HELPFLARE_COOKIE_SECURE=true` when serving over HTTPS.
 
