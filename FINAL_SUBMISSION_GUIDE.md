@@ -4,7 +4,7 @@
 
 HelpFlare is ready to demonstrate as a software project: a browser finder and Android client use the same Flask API, users can register/sign in/sign out, and the catalogue currently includes ePASS, Cheyutha health coverage, PMAY-U 2.0 housing support, and National Career Service (NCS). Recommendations are leads based on phrase matching; they are not eligibility decisions or promises of service.
 
-The automated test suite passes (37 tests), and an offline Android debug APK builds successfully. The technical handover docs are in the project root. The current branch is `codex/pre-pilot-readiness`.
+The automated test suite passes (37 tests), the offline Android debug APK builds, and emulator registration plus an NCS recommendation smoke test passed. The technical handover docs are in the project root. The current branch is `codex/pre-pilot-readiness`.
 
 **Project-owner decision (15 November 2026):** Demo/submission readiness approved. This decision covers presenting the software project only; it does not authorize participant recruitment, pilot data collection, or replace independent NCS or supervisor/department review.
 
@@ -21,7 +21,7 @@ The automated test suite passes (37 tests), and an offline Android debug APK bui
 5. If Android Studio is available, launch the emulator build and repeat one example through the Android client.
 6. Show `/admin` only if you have configured a separate admin password; demonstrate that catalogue administration is separately protected.
 
-For Android, build the debug APK using [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). ADB could not start in the development environment, so the APK has not been installed or exercised on an emulator/device here.
+For Android, build the debug APK using [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). The APK was exercised on an emulator using synthetic data; a physical-device check has not been done.
 
 Use only the synthetic examples above. Do not enter real people's personal circumstances during a classroom demonstration.
 

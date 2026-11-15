@@ -30,7 +30,8 @@ The application is suitable for a classroom/demo review and for further controll
 - `python -m py_compile app.py matching.py nlp_experiment.py manage_db.py wsgi.py` passed.
 - `python -m unittest discover -s tests -v`: 37 tests passed.
 - Android debug APK built successfully offline with Gradle 9.6 and the Android Studio JBR after pointing `ANDROID_HOME` and `ANDROID_SDK_ROOT` to the installed SDK. The APK was generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
-- `adb devices` could not start the local ADB server in this environment; installing/running the APK and target-device/browser checks remain pending. Release build/signing and a deployed HTTPS API are not configured.
+- Android emulator smoke test passed: APK installed/launched, disposable registration succeeded against a temporary local database, and the synthetic job/resume query returned NCS. The server/database were removed and emulator app data cleared afterward. The APK remains installed at the clean sign-in screen.
+- No physical device or target browser was tested. Release signing and a deployed HTTPS API are not configured.
 
 ## Findings and required follow-up
 
@@ -65,7 +66,8 @@ Live recommendations remain transparent phrase matching with curated catalogue t
 - [ ] Approved restricted evaluation storage and verified ACLs.
 - [ ] Deployment log, HTTPS, MySQL recovery and deletion/withdrawal checks.
 - [x] Android debug APK compiles successfully.
-- [ ] Install/run on emulator or target device; ADB server could not start in this environment.
+- [x] Install/run on Android emulator and verify registration and one recommendation request.
+- [ ] Verify on a physical target device if required for submission.
 - [ ] Final target-browser and Android release verification, including deployed HTTPS endpoint and release signing.
 
 ## Git handover
