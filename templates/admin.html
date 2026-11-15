@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8f4">
+    <title>Catalogue admin — HelpFlare</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar"><a class="brand" href="/" aria-label="HelpFlare home"><span class="brand-mark">H</span><span>HelpFlare</span></a><a class="top-link" href="/">Back to support finder ↗</a></header>
+    <main class="admin-main">
+      <section class="admin-intro"><p class="eyebrow">Catalogue management</p><h1>Keep support information trustworthy.</h1><p>Add records only after checking their rules, documents, and source. Publishing a change updates open HelpFlare pages live.</p></section>
+      <section class="panel admin-access">
+        <div><h2>Catalogue administrator</h2><p id="adminStatus" role="status">Connecting…</p></div>
+        <form class="admin-login" id="adminLogin">
+          <label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" required>
+          <button class="button button-primary" type="submit">Sign in</button>
+        </form>
+        <button class="small-button" id="adminLogout" type="button" hidden>Sign out</button>
+        <p class="form-error" id="adminError" role="alert" hidden></p>
+      </section>
+
+      <section class="admin-layout" id="adminWorkspace" hidden>
+        <form class="panel admin-form" id="programForm">
+          <div class="panel-heading"><span class="step">01</span><div><p class="eyebrow">Support record</p><h2 id="formTitle">Add a verified record</h2></div></div>
+          <label for="programName">Program name</label><input id="programName" maxlength="160" required>
+          <label for="programDescription">What it offers</label><textarea id="programDescription" rows="3" maxlength="1600" required></textarea>
+          <div class="two-fields"><div><label for="programCategory">Category</label><input id="programCategory" maxlength="80" required placeholder="Education, income support…"></div><div><label for="programRegions">Regions <span class="optional">comma separated, blank = any</span></label><input id="programRegions" maxlength="500" placeholder="Telangana, Hyderabad"></div></div>
+          <label for="programNeeds">Situation keywords or phrases <span class="optional">comma separated</span></label><input id="programNeeds" maxlength="1200" required placeholder="college fees, student, tuition">
+          <label for="programChecks">Things users should confirm <span class="optional">comma separated</span></label><input id="programChecks" maxlength="1200" placeholder="enrollment status, household income limit">
+          <label for="screeningProfile">Structured screening profile</label>
+          <select id="screeningProfile"><option value="manual">No automatic screen — manual confirmation</option><option value="epass_post_matric">Telangana ePASS post-matric</option><option value="cheyutha_bpl">Telangana Cheyutha BPL</option><option value="pmay_u2">PMAY-U 2.0</option></select>
+          <label for="programDocuments">Documents to check <span class="optional">comma separated</span></label><input id="programDocuments" maxlength="1200" placeholder="identity proof, enrollment proof">
+          <label for="deadlineNotes">Deadline information <span class="optional">use verified dates or say ongoing</span></label><input id="deadlineNotes" maxlength="500" placeholder="For example: Applications close on the date shown by the official source">
+          <label for="applicationSteps">Application steps <span class="optional">one step per line</span></label><textarea id="applicationSteps" rows="3" maxlength="1600" placeholder="Check the official eligibility page&#10;Contact the listed department"></textarea>
+          <div class="two-fields"><div><label for="sourceName">Official source name</label><input id="sourceName" maxlength="160" required></div><div><label for="verifiedDate">Last verified</label><input id="verifiedDate" type="date"></div></div>
+          <label for="sourceUrl">Official source URL <span class="optional">HTTPS required</span></label><input id="sourceUrl" type="url" maxlength="1200" placeholder="https://…">
+          <label class="check-row"><input id="isDemo" type="checkbox"><span>Mark as illustrative demo data</span></label>
+          <div class="form-actions"><button class="button button-primary" id="saveProgram" type="submit">Publish support record</button><button class="button button-quiet" id="cancelEdit" type="button" hidden>Cancel edit</button></div>
+          <p class="admin-footnote">Choose a screening profile only when it matches the verified program rules. Screening is preliminary; users must confirm eligibility with the official source.</p>
+        </form>
+        <section class="panel records-panel"><div class="records-heading"><div><p class="eyebrow">Current catalogue</p><h2>Support records</h2></div><span id="recordCount" class="result-count">Loading…</span></div><div id="recordList" class="admin-records"><p class="muted">Loading catalogue…</p></div></section>
+      </section>
+    </main>
+    <footer class="footer"><a class="brand brand-small" href="/"><span class="brand-mark">H</span><span>HelpFlare</span></a><span>Review information regularly so it stays useful.</span><span>Catalogue admin</span></footer>
+  </body>
+</html>

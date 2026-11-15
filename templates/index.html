@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8f4">
+    <meta name="description" content="Describe your situation and explore possible support pathways with HelpFlare.">
+    <title>HelpFlare — Support starts with your situation</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="HelpFlare home"><span class="brand-mark">H</span><span>HelpFlare</span></a>
+      <div class="topbar-actions"><div class="live-state"><span class="live-dot" aria-hidden="true"></span><span id="liveStatus">Connecting to the live catalogue…</span></div></div>
+    </header>
+
+    <main id="appContent">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">Support discovery, made human</p>
+          <h1 id="heroTitle">Start with what’s happening in your life.</h1>
+          <p class="hero-lede">You don’t need to know the name of a scheme. Tell us what you’re dealing with and we’ll look for support records that may be relevant.</p>
+          <div class="trust-line"><span aria-hidden="true">✳</span> Clear reasons · Official sources · Your situation isn’t saved</div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="flare">✦</div></div>
+      </section>
+
+      <section class="demo-banner" id="catalogBanner" aria-live="polite">Loading the support catalogue…</section>
+
+      <section class="workspace" aria-label="Support finder">
+        <div class="form-panel panel">
+          <div class="panel-heading"><span class="step">01</span><div><p class="eyebrow">Your situation</p><h2>What kind of help do you need?</h2></div></div>
+          <form id="searchForm">
+            <label for="situation">Describe it in your own words</label>
+            <textarea id="situation" name="situation" rows="5" maxlength="1200" required minlength="3" placeholder="For example: I am a student and cannot afford my college fees."></textarea>
+            <div class="input-foot"><span>Don’t include names, phone numbers, or other private details.</span><span id="charCount">0 / 1,200</span></div>
+            <label for="region">Your region <span class="optional">optional</span></label>
+            <input id="region" name="region" maxlength="100" placeholder="State for local support, e.g. Telangana">
+            <p class="region-note">Without a region, support from any listed area may appear. Check the location details.</p>
+            <details class="eligibility-questions">
+              <summary>Optional questions to refine eligibility checks</summary>
+              <p>Skip anything you’re unsure about. Your answers are used for this request only and aren’t saved.</p>
+              <div class="eligibility-grid">
+                <label for="postMatricStudent">Are you enrolled in a post-matric course?
+                  <select id="postMatricStudent"><option value="unknown">Not sure / skip</option><option value="yes">Yes</option><option value="no">No</option></select>
+                </label>
+                <label for="welfareCategory">ePASS welfare category
+                  <select id="welfareCategory"><option value="unknown">Not sure / skip</option><option>SC</option><option>ST</option><option>BC</option><option>EBC</option><option>Minority</option><option>Disabled Welfare</option><option>Other</option></select>
+                </label>
+                <label for="residenceType">Residence type
+                  <select id="residenceType"><option value="unknown">Not sure / skip</option><option value="urban">Urban</option><option value="rural">Rural</option></select>
+                </label>
+                <label for="annualIncomeBand">Annual family income range (or parental income for Disabled Welfare)
+                  <select id="annualIncomeBand"><option value="unknown">Not sure / skip</option><option value="upto_100k">Up to ₹1 lakh</option><option value="100k_150k">₹1–1.5 lakh</option><option value="150k_200k">₹1.5–2 lakh</option><option value="200k_250k">₹2–2.5 lakh</option><option value="250k_300k">₹2.5–3 lakh</option><option value="300k_600k">₹3–6 lakh</option><option value="600k_900k">₹6–9 lakh</option><option value="over_900k">Above ₹9 lakh</option></select>
+                </label>
+                <label for="epassExcluded">Is the ePASS course or admission type excluded?
+                  <select id="epassExcluded"><option value="unknown">Not sure / skip</option><option value="no">No</option><option value="yes">Yes</option></select>
+                </label>
+                <label for="applicationType">ePASS application type
+                  <select id="applicationType"><option value="unknown">Not sure / skip</option><option value="fresh">Fresh</option><option value="renewal">Renewal</option></select>
+                </label>
+                <label for="renewalRequirements">For renewal, attendance and promotion requirements met?
+                  <select id="renewalRequirements"><option value="unknown">Not sure / skip</option><option value="yes">Yes</option><option value="no">No</option></select>
+                </label>
+                <label for="bplCard">Do you have a BPL card?
+                  <select id="bplCard"><option value="unknown">Not sure / skip</option><option value="yes">Yes</option><option value="no">No</option></select>
+                </label>
+                <label for="cheyuthaCoverage">Has the Trust or hospital confirmed the treatment package and hospital?
+                  <select id="cheyuthaCoverage"><option value="unknown">Not sure / skip</option><option value="yes">Yes</option><option value="no">No</option></select>
+                </label>
+                <label for="ownsPuccaHouse">Does anyone in your family own a pucca house anywhere in India?
+                  <select id="ownsPuccaHouse"><option value="unknown">Not sure / skip</option><option value="no">No</option><option value="yes">Yes</option></select>
+                </label>
+                <label for="priorHousingBenefit">Has anyone in your family received a benefit from a government housing scheme in the last 20 years?
+                  <select id="priorHousingBenefit"><option value="unknown">Not sure / skip</option><option value="no">No</option><option value="yes">Yes</option></select>
+                </label>
+              </div>
+            </details>
+            <button class="button button-primary" id="searchButton" type="submit"><span>Find possible support</span><span aria-hidden="true">↗</span></button>
+            <p class="form-error" id="formError" role="alert" hidden></p>
+          </form>
+          <div class="examples"><span>Try an example</span><button type="button" class="example-chip" data-example="I am a student and cannot afford my college fees." data-region="Telangana">College fees</button><button type="button" class="example-chip" data-example="I need a scholarship for college." data-region="Telangana">College scholarship</button></div>
+          <p class="privacy-note"><span aria-hidden="true">◌</span> Your description and optional answers are only used for this request. HelpFlare does not save them.</p>
+        </div>
+
+        <section class="results-panel" aria-labelledby="resultsTitle" aria-live="polite">
+          <div class="results-heading"><div><p class="eyebrow">Your next steps</p><h2 id="resultsTitle">Possible support</h2></div><span class="result-count" id="resultCount">Waiting</span></div>
+          <p class="results-intro" id="resultsIntro">Describe what’s happening to see support records with matching needs and optional screening checks.</p>
+          <div class="results-list" id="resultsList"></div>
+          <div class="empty-state" id="emptyState"><span class="empty-icon" aria-hidden="true">✳</span><h3>A clearer path starts here.</h3><p>We’ll show why each record matched and what you should confirm before applying.</p></div>
+          <p class="disclaimer">Keyword overlap only orders possible leads; it does not measure a chance of success or determine eligibility. Confirm current rules with the official source.</p>
+        </section>
+      </section>
+
+      <section class="how-section">
+        <div><p class="eyebrow">Designed around you</p><h2>From situation to a useful next step.</h2></div>
+        <div class="how-grid">
+          <article><span>01</span><h3>Say what’s going on</h3><p>Use everyday language. No scheme names or formal terms needed.</p></article>
+          <article><span>02</span><h3>See why it matched</h3><p>Matching needs are shown openly. A match is a lead to check, not a promise.</p></article>
+          <article><span>03</span><h3>Check the source</h3><p>Use current official information before you share documents or apply.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand brand-small" href="/"><span class="brand-mark">H</span><span>HelpFlare</span></a><span>Support discovery starts with your situation.</span><a href="/admin">Catalogue admin</a></footer>
+  </body>
+</html>
