@@ -6,6 +6,8 @@ HelpFlare is ready to demonstrate as a software project: a browser finder and An
 
 The automated test suite passes (37 tests), and the technical handover docs are in the project root. The current branch is `codex/pre-pilot-readiness`; latest commit: `e452460`.
 
+**Project-owner decision (15 November 2026):** Demo/submission readiness approved. This decision covers presenting the software project only; it does not authorize participant recruitment, pilot data collection, or replace independent NCS or supervisor/department review.
+
 ## Suggested live demonstration
 
 1. Start the local service using the Windows instructions in [README.md](README.md).

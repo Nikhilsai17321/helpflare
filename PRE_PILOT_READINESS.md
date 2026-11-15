@@ -4,6 +4,8 @@
 **Branch:** `codex/pre-pilot-readiness`  
 **Purpose:** technical handover and readiness tracking; not pilot authorization.
 
+**Project-owner decision:** Demo/submission readiness approved on 15 November 2026. The approval is limited to presenting the software project and does not authorize participant recruitment or data collection.
+
 ## Decision
 
 The application is suitable for a classroom/demo review and for further controlled technical review. It is **not ready for participant recruitment or real pilot data collection**. The pilot gate correctly remains closed because independent NCS review and supervisor/department approval are pending. Access restrictions, deployment logs, real database recovery, and operational deletion/withdrawal are also unverified.
