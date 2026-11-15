@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8f4">
+    <title>Sign in — HelpFlare</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='auth.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar"><a class="brand" href="/login" aria-label="HelpFlare"><span class="brand-mark">H</span><span>HelpFlare</span></a><a class="top-link" href="/admin">Catalogue admin</a></header>
+    <main class="login-main">
+      <section class="panel login-panel" aria-labelledby="loginTitle">
+        <p class="eyebrow">Your support finder</p>
+        <h1 id="loginTitle">Welcome to HelpFlare.</h1>
+        <p class="login-intro" id="loginIntro">Sign in to find support pathways that may fit your situation.</p>
+        <form id="authForm">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required>
+          <p class="login-hint" id="passwordHint" hidden>Use at least 12 characters. Keep your password somewhere safe; password reset is not available in this project.</p>
+          <button class="button button-primary" id="authSubmit" type="submit">Sign in</button>
+          <p class="form-error" id="authError" role="alert" hidden></p>
+        </form>
+        <p class="login-switch"><span id="switchText">New to HelpFlare?</span> <button class="link-button" id="switchMode" type="button">Create an account</button></p>
+      </section>
+    </main>
+  </body>
+</html>

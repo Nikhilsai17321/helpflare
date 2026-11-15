@@ -1,9 +1,9 @@
 {
-  "frozen_at_utc": "2026-11-15T04:07:22.3838811Z",
+  "frozen_at_utc": "2026-11-15T04:38:57.0774898Z",
   "purpose": "Pre-pilot code and published-catalogue snapshot; no participant data included.",
   "database_url_source": "DATABASE_URL environment setting or project default; connection string omitted.",
   "artifacts": {
-    "app.py": "7198afa9bd63a1396ce822e680626c0f62367dc90b2ced64f8b3342407a36486",
+    "app.py": "6e947831aaea287d99d39bc774d5b3ad1b5e487b3934b96ded20ca990e3d302e",
     "matching.py": "91a5e90c8d11b2e9e1e3691daf89c518a27b900cb209085255bbb7f92306796b",
     "nlp_experiment.py": "35ae9a0f4079529ea60f315ff9006983334ca2a0c942fb67e5e0703e0f9dd426",
     "nlp_dev_cases.json": "66accf1b8edce9f025a54609f35fbaee442d6ee47153e36388b7bb1fa1ec7a92"

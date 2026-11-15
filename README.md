@@ -4,12 +4,14 @@ HelpFlare is a situation-first support discovery mini-project based on the exist
 
 The catalogue contains four possible leads: Telangana ePASS Post Matric Scholarships, Telangana Cheyutha health coverage, PMAY-U 2.0 housing support, and the National Career Service (NCS) for employment and career support. The first three were checked against official sources on 26 October 2026; NCS was checked on 14 November 2026. This is a starting point, not a complete catalogue or an eligibility decision. Confirm current rules, local availability, vacancies, and dates with the issuing authority.
 
+The website and Android client require a user account. Users can create one from the sign-in screen; usernames are local to this installation, passwords need at least 12 characters, and password reset is not available. Signing in does not save recommendation descriptions.
+
 ## What is included
 
 - Responsive website served by Flask, with live catalogue updates through Server-Sent Events.
 - Native Android client in `android/`, using the same Flask recommendations API.
 - SQLAlchemy data model for SQLite during local development and MySQL for the course deployment, including eligibility checks, documents, deadlines, application steps, and source verification details.
-- No user sign-in is required. Catalogue administration uses the shared `HELPFLARE_ADMIN_PASSWORD`; admin access is disabled until it is configured.
+- User sign-in protects the finder and APIs. Catalogue administration uses the separate shared `HELPFLARE_ADMIN_PASSWORD`; admin access is disabled until it is configured.
 - Published non-demo records require an HTTPS source and a verification date.
 - Transparent keyword matching for live recommendations. Leads are ordered by keyword overlap; this is not a probability or eligibility score. Offline NLP experiments compare the phrase matcher, a curated concept lexicon, and a local TF-IDF text-similarity model; they do not change live ranking or save descriptions.
 - Situation descriptions and optional eligibility answers are processed for the request and are not written to the database. Screening is preliminary and does not replace the issuer's eligibility decision.
@@ -33,7 +35,7 @@ python manage_db.py
 python app.py
 ```
 
-Open `http://127.0.0.1:5000` for the finder or `/admin` to sign in with that password. The app does not load `.env` files automatically.
+Open `http://127.0.0.1:5000` to create a user account or sign in. Open `/admin` separately to manage the catalogue with the configured admin password. User passwords are stored as hashes; situation descriptions remain unsaved. User accounts do not have email verification or password reset, so users must keep their password safe. The app does not load `.env` files automatically.
 
 ## Small deployment (WSGI)
 
@@ -78,7 +80,7 @@ If Docker is unavailable, continue with SQLite for the first demo. To switch dat
 3. Publish. Open website sessions receive the catalogue update and refresh their current results.
 4. Delete the illustrative examples after adding real entries.
 
-There is no user sign-in. Admin reads and edits require the configured shared password and a CSRF token. Use a long, unique password and keep the server on a trusted network; enable `HELPFLARE_COOKIE_SECURE=true` when serving over HTTPS.
+The support finder requires a user account. User login is separate from catalogue administration, which requires the configured shared password and a CSRF token. User passwords must be at least 12 characters and are stored as hashes. Account creation and sign-in are limited to five attempts per client IP per 15 minutes in a single server process. Password reset and email verification are not implemented. Use a long, unique admin password and keep the server on a trusted network; enable `HELPFLARE_COOKIE_SECURE=true` when serving over HTTPS.
 
 ## Run the Android app
 
@@ -86,7 +88,7 @@ There is no user sign-in. Admin reads and edits require the configured shared pa
 2. Open the `android` folder in Android Studio.
 3. Let Gradle sync, start an Android emulator, and run the `app` configuration.
 
-The Android app opens the support finder directly and uses the same unauthenticated recommendations API as the website.
+The Android app provides account creation and sign-in, then uses the same authenticated recommendations API as the website. The session lasts for the current app process; sign in again after fully closing and reopening the app.
 
 Android Studio selects its bundled Java runtime automatically. For PowerShell builds, set `JAVA_HOME` to the `jbr` folder inside your Android Studio installation before running Gradle:
 
@@ -119,7 +121,8 @@ The release manifest disables cleartext HTTP. The release build fails unless `he
 
 ## API and data notes
 
-- `POST /api/recommendations`, `GET /api/catalog`, and `GET /api/events` are public. Recommendations accept `situation`, an optional `region`, and optional structured `eligibility_answers`; when region is omitted, region-limited leads can still appear and show their coverage area. Descriptions and answers are not saved.
+- `POST /api/recommendations`, `GET /api/catalog`, and `GET /api/events` require a signed-in user. Recommendations accept `situation`, an optional `region`, and optional structured `eligibility_answers`; when region is omitted, region-limited leads can still appear and show their coverage area. Descriptions and answers are not saved.
+- `GET /api/auth/session` provides the CSRF token and sign-in state. `POST /api/auth/register`, `/api/auth/login`, and `/api/auth/logout` manage user sessions. The app stores username and password hash only; it does not store recommendation descriptions.
 - Recommendation responses include matched phrases and a preliminary status (`no_conflict_found`, `possible_conflict`, or `needs_check`). Results are ordered by a simple keyword-overlap rule. The API does not return a match percentage or a probability of relevance or eligibility; screening does not decide eligibility.
 - `GET /api/admin/programs` and catalogue changes require an admin password configured through `HELPFLARE_ADMIN_PASSWORD`, a signed admin session, and CSRF tokens.
 - `GET /api/health` remains public for service monitoring and returns `503` when the database or catalogue table is unavailable. Saved cases, email-based password reset, application submission, official eligibility decisions, and push notifications are not implemented.

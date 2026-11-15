@@ -27,6 +27,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.CookieHandler;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
@@ -52,6 +55,9 @@ public final class MainActivity extends Activity {
     private Button searchButton;
     private TextView statusText;
     private LinearLayout results;
+    private Button authSubmitButton;
+    private String csrfToken = "";
+    private boolean creatingAccount = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,8 +65,105 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(246, 248, 244));
         getWindow().setNavigationBarColor(Color.rgb(246, 248, 244));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        getSharedPreferences("helpflare_auth", MODE_PRIVATE).edit().clear().apply();
-        setContentView(buildScreen());
+        CookieHandler.setDefault(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
+        setContentView(buildLoginScreen());
+        authSubmitButton.setEnabled(false);
+        new Thread(() -> {
+            try {
+                JSONObject state = requestJson("/api/auth/session", "GET", null);
+                runOnUiThread(() -> {
+                    if (state.optBoolean("authenticated")) setContentView(buildScreen());
+                    else authSubmitButton.setEnabled(true);
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    statusText.setText("Could not connect. Check the server, then try again.");
+                    authSubmitButton.setEnabled(true);
+                });
+            }
+        }).start();
+    }
+
+    private View buildLoginScreen() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.rgb(246, 248, 244));
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(24), dp(34), dp(24), dp(30));
+        scroll.addView(page);
+        page.addView(label("H  HelpFlare", 20, INK, true));
+        page.addView(label("Sign in to find support pathways that may fit your situation.", 15, MUTED, false), topMargin(dp(28)));
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(18), dp(18), dp(18), dp(18));
+        form.setBackground(round(Color.WHITE, 18));
+        page.addView(form, topMargin(dp(18)));
+        form.addView(label("USERNAME", 11, GREEN, true));
+        EditText username = new EditText(this);
+        username.setSingleLine(true);
+        username.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        username.setFilters(new InputFilter[]{new InputFilter.LengthFilter(32)});
+        username.setHint("3–32 letters, numbers, . _ -");
+        form.addView(username, topMargin(dp(6)));
+        form.addView(label("PASSWORD", 11, GREEN, true), topMargin(dp(12)));
+        EditText password = new EditText(this);
+        password.setSingleLine(true);
+        password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        password.setFilters(new InputFilter[]{new InputFilter.LengthFilter(128)});
+        password.setHint("At least 12 characters");
+        form.addView(password, topMargin(dp(6)));
+        statusText = label("Create an account to continue. Password reset is not available in this project.", 12, MUTED, false);
+        form.addView(statusText, topMargin(dp(10)));
+        authSubmitButton = new Button(this);
+        authSubmitButton.setText("Create account");
+        authSubmitButton.setAllCaps(false);
+        authSubmitButton.setTextColor(Color.WHITE);
+        authSubmitButton.setBackground(round(GREEN, 10));
+        form.addView(authSubmitButton, topMargin(dp(10)));
+        Button toggle = new Button(this);
+        toggle.setText("Already have an account? Sign in");
+        toggle.setAllCaps(false);
+        form.addView(toggle, topMargin(dp(4)));
+        toggle.setOnClickListener(view -> {
+            creatingAccount = !creatingAccount;
+            authSubmitButton.setText(creatingAccount ? "Create account" : "Sign in");
+            toggle.setText(creatingAccount ? "Already have an account? Sign in" : "New to HelpFlare? Create account");
+            statusText.setText(creatingAccount ? "Choose a username. Password reset is not available in this project." : "Enter your username and password.");
+        });
+        authSubmitButton.setOnClickListener(view -> {
+            String userValue = username.getText().toString().trim();
+            String passwordValue = password.getText().toString();
+            if (userValue.length() < 3 || (creatingAccount && passwordValue.length() < 12)) {
+                statusText.setText(creatingAccount ? "Use a valid username and a password of at least 12 characters." : "Enter your username and password.");
+                return;
+            }
+            authSubmitButton.setEnabled(false);
+            statusText.setText(creatingAccount ? "Creating account…" : "Signing in…");
+            new Thread(() -> {
+                try {
+                    if (csrfToken.isEmpty()) {
+                        JSONObject state = requestJson("/api/auth/session", "GET", null);
+                        if (state.optBoolean("authenticated")) {
+                            runOnUiThread(() -> setContentView(buildScreen()));
+                            return;
+                        }
+                    }
+                    JSONObject body = new JSONObject();
+                    body.put("username", userValue);
+                    body.put("password", passwordValue);
+                    requestJson("/api/auth/" + (creatingAccount ? "register" : "login"), "POST", body);
+                    runOnUiThread(() -> setContentView(buildScreen()));
+                } catch (Exception error) {
+                    String message = error.getMessage();
+                    runOnUiThread(() -> {
+                        statusText.setText(message == null ? "Could not sign in. Try again." : message);
+                        authSubmitButton.setEnabled(true);
+                    });
+                }
+            }).start();
+        });
+        return scroll;
     }
 
     private View buildScreen() {
@@ -195,6 +298,19 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams resultsParams = new LinearLayout.LayoutParams(-1, -2);
         resultsParams.topMargin = dp(10);
         page.addView(results, resultsParams);
+        Button logout = new Button(this);
+        logout.setText("Sign out");
+        logout.setAllCaps(false);
+        page.addView(logout, topMargin(dp(20)));
+        logout.setOnClickListener(view -> new Thread(() -> {
+            try {
+                requestJson("/api/auth/logout", "POST", new JSONObject());
+                CookieHandler.setDefault(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
+                runOnUiThread(() -> setContentView(buildLoginScreen()));
+            } catch (Exception error) {
+                runOnUiThread(() -> statusText.setText("Could not sign out. Try again."));
+            }
+        }).start());
         return scroll;
     }
 
@@ -368,6 +484,7 @@ public final class MainActivity extends Activity {
             connection.setConnectTimeout(8000);
             connection.setReadTimeout(12000);
             connection.setRequestProperty("Accept", "application/json");
+            if (!csrfToken.isEmpty()) connection.setRequestProperty("X-CSRF-Token", csrfToken);
             if (body != null) {
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                 connection.setDoOutput(true);
@@ -380,6 +497,7 @@ public final class MainActivity extends Activity {
                     ? connection.getInputStream() : connection.getErrorStream();
             String responseText = input == null ? "{}" : readAll(input);
             JSONObject response = new JSONObject(responseText);
+            csrfToken = response.optString("csrf_token", csrfToken);
             if (responseCode < 200 || responseCode >= 300) {
                 throw new IllegalStateException(response.optString("error", "The HelpFlare request failed."));
             }

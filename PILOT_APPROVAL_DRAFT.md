@@ -27,7 +27,7 @@ Approval is requested to run a small, read-only evaluation of HelpFlare's curren
 | Reports expose no participant descriptions or identifiers | Code check: pilot output contains aggregate metrics, sample/version counts, agreement counts, and opaque IDs only. |
 | Failed privacy or freeze checks stop pilot evaluation | Verified by tests: missing consent, de-identification, changed checksums, pending NCS review, and pending supervisor approval stop the run. |
 
-**Verification run:** 32 automated tests passed on 15 November 2026. The actual project database matched the current freeze; the pilot gate correctly stopped because NCS human verification is pending.
+**Verification run:** 34 automated tests passed on 15 November 2026. The actual project database matched the current freeze; the pilot gate correctly stopped because NCS human verification is pending.
 
 The status table is an engineering work record, not evidence of supervisor approval. Any item marked pending must be completed before pilot execution.
 

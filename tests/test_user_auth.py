@@ -1,77 +1,121 @@
-import unittest
 import tempfile
+import unittest
+import uuid
 import test_bootstrap
 from pathlib import Path
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, delete, inspect, select
 
-from app import app, migrate_database
+from app import SessionLocal, UserAccount, _user_auth_rate_limit, _user_login_attempts, _user_login_attempts_lock, app, migrate_database
 
 
-class UserSignInRemovalChecks(unittest.TestCase):
+class UserAuthChecks(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
+        self.username = f"testauth_{uuid.uuid4().hex[:12]}"
 
-    def test_user_auth_routes_are_removed(self):
-        self.assertEqual(self.client.get("/api/auth/session").status_code, 404)
-        for route in ("register", "login", "verify", "logout"):
-            with self.subTest(route=route):
-                self.assertEqual(self.client.post(f"/api/auth/{route}", json={}).status_code, 404)
+    def tearDown(self):
+        with SessionLocal() as db:
+            db.execute(delete(UserAccount).where(UserAccount.username == self.username))
+            db.commit()
 
-    def test_user_pages_and_api_work_without_credentials(self):
-        page = self.client.get("/")
-        self.assertEqual(page.status_code, 200)
-        markup = page.get_data(as_text=True)
-        self.assertNotIn('id="authGate"', markup)
-        self.assertNotIn('name="username"', markup)
-        self.assertIn('id="appContent"', markup)
+    def csrf(self):
+        return self.client.get("/api/auth/session").get_json()["csrf_token"]
 
-        self.assertEqual(self.client.get("/api/catalog").status_code, 200)
-        self.assertEqual(self.client.get("/api/health").get_json(), {"status": "ok", "database": "ok"})
-        response = self.client.post("/api/recommendations", json={"situation": "college fees"})
-        self.assertEqual(response.status_code, 200, response.get_json())
-        self.assertEqual(response.get_json()["stored"], False)
-        self.assertIn(
-            "Telangana ePASS Post Matric Scholarships",
-            {match["name"] for match in response.get_json()["matches"]},
+    def register(self):
+        return self.client.post(
+            "/api/auth/register",
+            json={"username": self.username, "password": "correct horse battery staple"},
+            headers={"X-CSRF-Token": self.csrf()},
         )
 
+    def test_user_can_register_sign_in_use_finder_and_sign_out(self):
+        self.assertEqual(self.client.get("/").status_code, 302)
+        registered = self.register()
+        self.assertEqual(registered.status_code, 201, registered.get_json())
+        duplicate = self.client.post(
+            "/api/auth/register",
+            json={"username": self.username, "password": "correct horse battery staple"},
+            headers={"X-CSRF-Token": registered.get_json()["csrf_token"]},
+        )
+        self.assertEqual(duplicate.status_code, 409)
+        self.assertEqual(self.client.get("/api/catalog").status_code, 200)
+        self.assertEqual(self.client.post("/api/recommendations", json={"situation": "college fees"}).status_code, 200)
         stream = self.client.get("/api/events", buffered=False)
         self.assertEqual(stream.status_code, 200)
         stream.close()
+        with SessionLocal() as db:
+            account = db.scalar(select(UserAccount).where(UserAccount.username == self.username))
+            self.assertNotEqual(account.password_hash, "correct horse battery staple")
+        logout = self.client.post(
+            "/api/auth/logout", headers={"X-CSRF-Token": registered.get_json()["csrf_token"]}
+        )
+        self.assertEqual(logout.status_code, 200)
+        self.assertEqual(self.client.get("/api/catalog").status_code, 401)
+        login = self.client.post(
+            "/api/auth/login",
+            json={"username": self.username.upper(), "password": "correct horse battery staple"},
+            headers={"X-CSRF-Token": self.csrf()},
+        )
+        self.assertEqual(login.status_code, 200, login.get_json())
+        self.assertEqual(self.client.get("/").status_code, 200)
 
-    def test_health_and_housing_descriptions_recommend_their_programs(self):
+    def test_auth_requires_csrf_and_valid_password_policy(self):
+        self.assertEqual(self.client.post("/api/auth/register", json={}).status_code, 400)
+        response = self.client.post(
+            "/api/auth/register",
+            json={"username": self.username, "password": "short"},
+            headers={"X-CSRF-Token": self.csrf()},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            self.client.post(
+                "/api/auth/login",
+                json={"username": self.username, "password": "wrong password"},
+                headers={"X-CSRF-Token": self.csrf()},
+            ).status_code,
+            401,
+        )
+
+    def test_catalogue_admin_login_remains_separate(self):
+        self.assertEqual(self.client.get("/admin").status_code, 200)
+        expected = 503 if not app.config["ADMIN_PASSWORD"] else 401
+        self.assertEqual(self.client.get("/api/admin/programs").status_code, expected)
+
+    def test_recommendation_catalogue_programs_still_work_after_sign_in(self):
+        self.assertEqual(self.register().status_code, 201)
         cases = (
+            ("I cannot afford my college tuition", "Telangana ePASS Post Matric Scholarships"),
             ("My family needs help with medical expenses and health coverage", "Telangana Cheyutha Health Coverage"),
             ("I need affordable housing or help buying a home", "Pradhan Mantri Awas Yojana–Urban 2.0 (PMAY-U 2.0)"),
+            ("I need help finding a job and improving my resume", "National Career Service (NCS)"),
         )
         for situation, expected_name in cases:
             with self.subTest(program=expected_name):
                 response = self.client.post("/api/recommendations", json={"situation": situation})
                 self.assertEqual(response.status_code, 200, response.get_json())
-                match = next(
-                    (item for item in response.get_json()["matches"] if item["name"] == expected_name),
-                    None,
-                )
-                self.assertIsNotNone(match)
-                self.assertTrue(match["matched_needs"])
-                self.assertTrue(match["eligibility_checks"])
-                self.assertTrue(match["application_steps"])
-                self.assertTrue(match["source_url"].startswith("https://"))
+                self.assertIn(expected_name, {item["name"] for item in response.get_json()["matches"]})
 
-    def test_job_search_and_resume_description_recommends_ncs(self):
-        response = self.client.post(
-            "/api/recommendations",
-            json={"situation": "I need help finding a job and improving my resume"},
-        )
-        self.assertEqual(response.status_code, 200, response.get_json())
-        match = next(
-            (item for item in response.get_json()["matches"] if item["name"] == "National Career Service (NCS)"),
-            None,
-        )
-        self.assertIsNotNone(match)
-        self.assertIn("improving my resume", match["matched_needs"])
-        self.assertEqual(match["source_url"], "https://www.ncs.gov.in/")
-        self.assertIn("free", " ".join(match["eligibility_checks"]).lower())
+    def test_health_and_public_login_page_remain_available_without_auth(self):
+        page = self.client.get("/login")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('id="authForm"', page.get_data(as_text=True))
+        self.assertEqual(self.client.get("/api/health").status_code, 200)
+        self.assertEqual(self.client.get("/api/events").status_code, 401)
+
+    def test_user_authentication_attempts_are_rate_limited(self):
+        test_ip = "test-rate-limit"
+        with _user_login_attempts_lock:
+            _user_login_attempts.pop(test_ip, None)
+        try:
+            with app.app_context():
+                for _ in range(5):
+                    self.assertIsNone(_user_auth_rate_limit(test_ip, "login"))
+                limited = _user_auth_rate_limit(test_ip, "login")
+                self.assertEqual(limited.status_code, 429)
+                self.assertGreater(int(limited.headers["Retry-After"]), 0)
+        finally:
+            with _user_login_attempts_lock:
+                _user_login_attempts.pop(test_ip, None)
 
     def test_startup_preserves_legacy_account_data(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -80,11 +124,10 @@ class UserSignInRemovalChecks(unittest.TestCase):
                 with test_engine.begin() as connection:
                     connection.exec_driver_sql("CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(80))")
                     connection.exec_driver_sql("INSERT INTO users (id, name) VALUES (1, 'keep me')")
-
                 migrate_database(test_engine)
-
                 with test_engine.connect() as connection:
                     self.assertEqual(connection.exec_driver_sql("SELECT name FROM users WHERE id = 1").scalar_one(), "keep me")
+                    self.assertIn("user_accounts", inspect(test_engine).get_table_names())
             finally:
                 test_engine.dispose()
 

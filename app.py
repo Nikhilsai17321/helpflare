@@ -14,11 +14,12 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from flask import Flask, Response, abort, jsonify, render_template, request, session, stream_with_context
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, session, stream_with_context, url_for
 from sqlalchemy import Boolean, Date, DateTime, JSON, String, Text, create_engine, inspect, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from matching import matched_need_terms, region_is_supported
 
@@ -40,6 +41,9 @@ _ADMIN_LOGIN_WINDOW_SECONDS = 15 * 60
 _ADMIN_LOGIN_MAX_ATTEMPTS = 5
 _admin_login_attempts: dict[str, list[float]] = {}
 _admin_login_attempts_lock = threading.Lock()
+_user_login_attempts: dict[str, list[float]] = {}
+_user_login_attempts_lock = threading.Lock()
+_invalid_user_password_hash = generate_password_hash("dummy password verification")
 
 app = Flask(__name__)
 if os.getenv("HELPFLARE_BEHIND_PROXY", "").lower() == "true":
@@ -78,6 +82,17 @@ class SupportProgram(Base):
     screening_profile: Mapped[str | None] = mapped_column(String(40), nullable=True, default="manual")
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
+    )
+
+
+class UserAccount(Base):
+    __tablename__ = "user_accounts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(32), unique=True, nullable=False, index=True)
+    password_hash: Mapped[str] = mapped_column(String(256), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
     )
 
@@ -405,9 +420,116 @@ def _require_admin() -> None:
         abort(401, description="Sign in to manage the catalogue.")
 
 
+def _require_user() -> None:
+    if not session.get("user_id"):
+        abort(401, description="Sign in to use the support finder.")
+
+
+def _user_auth_rate_limit(client_ip: str, action: str) -> Response | None:
+    now = time.monotonic()
+    with _user_login_attempts_lock:
+        attempts = [attempt for attempt in _user_login_attempts.get(client_ip, []) if now - attempt < _ADMIN_LOGIN_WINDOW_SECONDS]
+        if len(attempts) >= _ADMIN_LOGIN_MAX_ATTEMPTS:
+            _user_login_attempts[client_ip] = attempts
+            response = jsonify({"error": f"Too many {action} attempts. Try again later."})
+            response.status_code = 429
+            response.headers["Retry-After"] = str(max(1, math.ceil(_ADMIN_LOGIN_WINDOW_SECONDS - (now - attempts[0]))))
+            return response
+        attempts.append(now)
+        _user_login_attempts[client_ip] = attempts
+        if len(_user_login_attempts) > 10000:
+            for ip, times in list(_user_login_attempts.items()):
+                if times and now - times[-1] >= _ADMIN_LOGIN_WINDOW_SECONDS:
+                    _user_login_attempts.pop(ip, None)
+    return None
+
+
 @app.get("/")
-def index() -> str:
+def index() -> Response | str:
+    if not session.get("user_id"):
+        return redirect(url_for("user_login_page"))
     return render_template("index.html")
+
+
+@app.get("/login")
+def user_login_page() -> str | Response:
+    if session.get("user_id"):
+        return redirect(url_for("index"))
+    return render_template("login.html")
+
+
+@app.get("/api/auth/session")
+def user_auth_session() -> Response:
+    return jsonify({"authenticated": bool(session.get("user_id")), "username": session.get("username"), "csrf_token": _csrf_token()})
+
+
+@app.post("/api/auth/register")
+def user_register() -> Response:
+    _require_csrf()
+    client_ip = request.remote_addr or "unknown"
+    if response := _user_auth_rate_limit(client_ip, "account"):
+        return response
+    payload = request.get_json(silent=True)
+    username = payload.get("username") if isinstance(payload, dict) else None
+    password = payload.get("password") if isinstance(payload, dict) else None
+    if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", username.strip()):
+        return jsonify({"error": "Username must be 3–32 letters, numbers, dots, hyphens, or underscores."}), 400
+    if not isinstance(password, str) or not 12 <= len(password) <= 128:
+        return jsonify({"error": "Password must be 12–128 characters."}), 400
+    username = username.strip().casefold()
+    with SessionLocal() as db:
+        if db.scalar(select(UserAccount.id).where(UserAccount.username == username)):
+            return jsonify({"error": "That username is already in use."}), 409
+        account = UserAccount(username=username, password_hash=generate_password_hash(password))
+        db.add(account)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            return jsonify({"error": "That username is already in use."}), 409
+        account_id = account.id
+    with _user_login_attempts_lock:
+        _user_login_attempts.pop(client_ip, None)
+    session.clear()
+    session["user_id"] = account_id
+    session["username"] = username
+    return jsonify({"authenticated": True, "username": username, "csrf_token": _csrf_token()}), 201
+
+
+@app.post("/api/auth/login")
+def user_login() -> Response:
+    _require_csrf()
+    client_ip = request.remote_addr or "unknown"
+    if response := _user_auth_rate_limit(client_ip, "login"):
+        return response
+    payload = request.get_json(silent=True)
+    username = payload.get("username") if isinstance(payload, dict) else None
+    password = payload.get("password") if isinstance(payload, dict) else None
+    username = username.strip().casefold() if isinstance(username, str) else ""
+    if not re.fullmatch(r"[a-z0-9_.-]{3,32}", username) or not isinstance(password, str) or len(password) > 128:
+        return jsonify({"error": "Username or password is incorrect."}), 401
+    with SessionLocal() as db:
+        account = db.scalar(select(UserAccount).where(UserAccount.username == username)) if username else None
+        candidate_hash = account.password_hash if account else _invalid_user_password_hash
+        password_valid = isinstance(password, str) and check_password_hash(candidate_hash, password)
+        valid = account is not None and password_valid
+        if not valid:
+            return jsonify({"error": "Username or password is incorrect."}), 401
+        account_id = account.id
+    with _user_login_attempts_lock:
+        _user_login_attempts.pop(client_ip, None)
+    session.clear()
+    session["user_id"] = account_id
+    session["username"] = username
+    return jsonify({"authenticated": True, "username": username, "csrf_token": _csrf_token()})
+
+
+@app.post("/api/auth/logout")
+def user_logout() -> Response:
+    _require_user()
+    _require_csrf()
+    session.clear()
+    return jsonify({"logged_out": True})
 
 
 @app.get("/admin")
@@ -476,6 +598,7 @@ def health() -> Response:
 
 @app.get("/api/catalog")
 def catalog() -> Response:
+    _require_user()
     with SessionLocal() as session:
         rows = session.scalars(
             select(SupportProgram).where(SupportProgram.status == "published").order_by(SupportProgram.name)
@@ -485,6 +608,7 @@ def catalog() -> Response:
 
 @app.post("/api/recommendations")
 def recommendations() -> Response:
+    _require_user()
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Send a JSON object with your situation."}), 400
@@ -515,6 +639,7 @@ def recommendations() -> Response:
 
 @app.get("/api/events")
 def event_stream() -> Response:
+    _require_user()
     listener = events.subscribe()
 
     @stream_with_context
@@ -737,7 +862,7 @@ def migrate_database(database_engine=engine) -> None:
         current_version = connection.exec_driver_sql(
             "SELECT MAX(version) FROM helpflare_schema_version"
         ).scalar() or 0
-    if current_version >= 6:
+    if current_version >= 7:
         return
     if current_version == 1:
         with database_sessions() as session:
@@ -770,6 +895,11 @@ def migrate_database(database_engine=engine) -> None:
         _add_ncs_resume_guidance(database_sessions)
         with database_engine.begin() as connection:
             connection.exec_driver_sql("INSERT INTO helpflare_schema_version (version) VALUES (6)")
+        current_version = 6
+    if current_version == 6:
+        Base.metadata.create_all(database_engine)
+        with database_engine.begin() as connection:
+            connection.exec_driver_sql("INSERT INTO helpflare_schema_version (version) VALUES (7)")
         return
 
     had_program_table = inspect(database_engine).has_table(SupportProgram.__tablename__)
@@ -929,6 +1059,9 @@ def migrate_database(database_engine=engine) -> None:
     _add_ncs_resume_guidance(database_sessions)
     with database_engine.begin() as connection:
         connection.exec_driver_sql("INSERT INTO helpflare_schema_version (version) VALUES (6)")
+    Base.metadata.create_all(database_engine)
+    with database_engine.begin() as connection:
+        connection.exec_driver_sql("INSERT INTO helpflare_schema_version (version) VALUES (7)")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ const searchButton = document.querySelector('#searchButton');
 let lastQuery = false;
 let liveStream = null;
 let searchController = null;
+let authCsrfToken = '';
 
 const node = (tag, className, text) => {
   const element = document.createElement(tag);
@@ -140,6 +141,20 @@ form.addEventListener('submit', (event) => {
   search();
 });
 
+document.querySelector('#userLogout').addEventListener('click', async () => {
+  try {
+    const response = await fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': authCsrfToken },
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error('Could not sign out. Refresh and try again.');
+    window.location.assign('/login');
+  } catch (error) {
+    document.querySelector('#liveStatus').textContent = error.message;
+  }
+});
+
 situationInput.addEventListener('input', () => {
   document.querySelector('#charCount').textContent = `${situationInput.value.length.toLocaleString()} / 1,200`;
 });
@@ -170,6 +185,13 @@ async function refreshCatalog() {
 }
 
 function startApplication() {
+  fetch('/api/auth/session', { cache: 'no-store' })
+    .then((response) => response.json())
+    .then((data) => {
+      authCsrfToken = data.csrf_token;
+      document.querySelector('#userGreeting').textContent = data.username || '';
+      document.querySelector('#userLogout').hidden = !data.authenticated;
+    });
   document.querySelector('#liveStatus').textContent = 'Connecting to the live catalogue…';
   refreshCatalog();
   if ('EventSource' in window && !liveStream) {
