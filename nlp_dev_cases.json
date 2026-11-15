@@ -1,0 +1,22 @@
+[
+  {"id":"D01","description":"My daughter's first term's charges at university are more than we can afford.","expected_concepts":["education_costs"]},
+  {"id":"D02","description":"The semester payment for my degree is overdue and I may have to stop studying.","expected_concepts":["education_costs"]},
+  {"id":"D03","description":"My father needs an operation, and we cannot cover the hospital charges.","expected_concepts":["medical_treatment_costs"]},
+  {"id":"D04","description":"The doctor recommended an expensive procedure whose cost our family cannot meet.","expected_concepts":["medical_treatment_costs"]},
+  {"id":"D05","description":"She cannot afford treatment at a hospital near us.","expected_concepts":["medical_treatment_costs"]},
+  {"id":"D06","description":"We want to build a small home in town but lack the money.","expected_concepts":["housing_support"]},
+  {"id":"D07","description":"We hope to purchase a flat in the city but cannot afford the full price.","expected_concepts":["housing_support"]},
+  {"id":"D08","description":"We can pay for home construction, but cannot pay my son's university tuition.","expected_concepts":["education_costs"]},
+  {"id":"D09","description":"The surgery and hospital bills were settled; I only want advice about diet.","expected_concepts":[]},
+  {"id":"D10","description":"My degree tuition has not yet been paid, and the deadline is tomorrow.","expected_concepts":["education_costs"]},
+  {"id":"D11","description":"A low-cost apartment to rent near my workplace is all I need.","expected_concepts":["housing_support"]},
+  {"id":"D12","description":"We can afford our house repairs but need emergency groceries after losing work.","expected_concepts":[]},
+  {"id":"D13","description":"The university registration fee is overdue, and I may have to pause my studies.","expected_concepts":["education_costs"]},
+  {"id":"D14","description":"We cannot meet the charge for the surgeon's recommended procedure.","expected_concepts":["medical_treatment_costs"]},
+  {"id":"D15","description":"The hospital quoted unaffordable operation charges to our family.","expected_concepts":["medical_treatment_costs"]},
+  {"id":"D16","description":"Our family wants to build a modest house in town.","expected_concepts":["housing_support"]},
+  {"id":"D17","description":"We are looking at an apartment purchase in the city that is beyond our income.","expected_concepts":["housing_support"]},
+  {"id":"D18","description":"A low-cost flat for rent is the housing help we are looking for.","expected_concepts":["housing_support"]},
+  {"id":"D19","description":"I am enrolled in a university course but cannot pay the enrollment fee.","expected_concepts":["education_costs"]},
+  {"id":"D20","description":"We can pay for construction of a city home, but not our son's postgraduate course costs.","expected_concepts":["education_costs"]}
+]

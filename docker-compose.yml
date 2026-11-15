@@ -1,0 +1,21 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: helpflare
+      MYSQL_USER: helpflare
+      MYSQL_PASSWORD: local-only-change-me
+      MYSQL_ROOT_PASSWORD: local-only-root-change-me
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - helpflare_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-plocal-only-root-change-me"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  helpflare_mysql:
+

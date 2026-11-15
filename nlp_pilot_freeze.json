@@ -1,0 +1,187 @@
+{
+  "frozen_at_utc": "2026-11-15T03:07:41.098385+00:00",
+  "purpose": "Pre-pilot code and published-catalogue snapshot; no participant data included.",
+  "database_url_source": "DATABASE_URL environment setting or project default; connection string omitted.",
+  "artifacts": {
+    "app.py": "7198afa9bd63a1396ce822e680626c0f62367dc90b2ced64f8b3342407a36486",
+    "matching.py": "91a5e90c8d11b2e9e1e3691daf89c518a27b900cb209085255bbb7f92306796b",
+    "nlp_experiment.py": "0c44e137004ebc94d3081b7a7e2b693fc9ddee6ea04fca5fa782157594ccf95a",
+    "nlp_dev_cases.json": "66accf1b8edce9f025a54609f35fbaee442d6ee47153e36388b7bb1fa1ec7a92"
+  },
+  "catalogue": [
+    {
+      "name": "National Career Service (NCS)",
+      "description": "The Ministry of Labour & Employment's National Career Service connects job seekers with employment and career services, including job search, job matching, career information, counselling, and job fairs. This is a possible lead, not a promise of employment. The official site also links to an AI resume tool through its mobile app.",
+      "category": "Employment and career services",
+      "needs": [
+        "job search",
+        "find a job",
+        "finding a job",
+        "job matching",
+        "employment support",
+        "job opportunity",
+        "career counselling",
+        "career guidance",
+        "job fair",
+        "resume help",
+        "improving my resume",
+        "resume builder",
+        "cv help"
+      ],
+      "regions": [],
+      "eligibility_checks": [
+        "NCS states that registration, job applications, and interview processing are free; do not pay anyone claiming to guarantee an NCS job.",
+        "Check each vacancy, employer, and application requirement directly on the official NCS portal."
+      ],
+      "documents": [
+        "Prepare accurate education, skills, and work experience details for your job-seeker profile."
+      ],
+      "deadline_notes": "Vacancy and job-fair dates vary; check the live NCS portal.",
+      "application_steps": [
+        "Open the official NCS portal and search for jobs, career guidance, or job fairs.",
+        "Review the employer and vacancy details before applying; NCS does not guarantee placement.",
+        "Never pay recruitment or interview fees; report suspicious claims through the official NCS contact channels.",
+        "Use the official site's AI Resume Builder link or NCS mobile app for resume support."
+      ],
+      "source_name": "Ministry of Labour & Employment — National Career Service",
+      "source_url": "https://www.ncs.gov.in/",
+      "last_verified_on": "2026-11-14",
+      "status": "published",
+      "updated_at": "2026-11-14 16:28:50.853815"
+    },
+    {
+      "name": "Pradhan Mantri Awas Yojana–Urban 2.0 (PMAY-U 2.0)",
+      "description": "The Government of India housing mission has support routes for eligible urban families to construct, purchase, rent, or finance a home through its applicable verticals. This is a possible lead, not an eligibility decision; check the live portal and local implementation details.",
+      "category": "Housing support",
+      "needs": [
+        "urban housing",
+        "affordable house",
+        "home construction",
+        "buy a house",
+        "housing loan interest",
+        "affordable rental housing",
+        "housing support",
+        "housing assistance",
+        "affordable housing",
+        "need housing",
+        "need a home",
+        "buy a home",
+        "home purchase",
+        "house rent"
+      ],
+      "regions": [],
+      "eligibility_checks": [
+        "The national guidelines cover eligible EWS, LIG, and MIG families living in urban areas; no family member may own a pucca house anywhere in India.",
+        "The national income bands are EWS up to ₹3 lakh, LIG ₹3–6 lakh, and MIG ₹6–9 lakh per year; States/UTs may adjust these with Ministry approval.",
+        "A family that availed a Central, State, or local government housing-scheme benefit in the previous 20 years may be ineligible; check the exact rule in the current guidelines.",
+        "Eligibility, documents, and availability differ across BLC, AHP, ARH, and ISS; the official portal and local authority make the final determination."
+      ],
+      "documents": [
+        "Keep household income and house-ownership details ready; the required proof depends on the selected scheme vertical.",
+        "Use the official application portal to confirm the current document checklist for your selected vertical."
+      ],
+      "deadline_notes": "The mission guidelines cover five years from 1 Sep 2024. Application availability and project intake depend on the selected vertical and local implementation; check the live portal.",
+      "application_steps": [
+        "Use the official PMAY-U 2.0 portal's eligibility checker and confirm your urban area, income group, house ownership, and previous housing benefits.",
+        "Review the BLC, AHP, ARH, and ISS routes, then follow the portal's instructions for the route that fits your situation.",
+        "Confirm local project or application availability with your Urban Local Body or the relevant lending institution, as applicable."
+      ],
+      "source_name": "Ministry of Housing & Urban Affairs — PMAY-U 2.0 eligibility FAQs",
+      "source_url": "https://pmaymis.gov.in/PMAYMIS2_2024/PmayFAQ.aspx",
+      "last_verified_on": "2026-10-26",
+      "status": "published",
+      "updated_at": "2026-10-24 15:35:42.618564"
+    },
+    {
+      "name": "Telangana Cheyutha Health Coverage",
+      "description": "Telangana's Cheyutha scheme provides free medical treatment up to ₹10 lakh per family for BPL-card families at empanelled hospitals under Rajiv Aarogyasri. This is a possible lead, not an eligibility or coverage decision; confirm your card, treatment package, hospital, and current process with the Trust or hospital.",
+      "category": "Healthcare support",
+      "needs": [
+        "hospital treatment",
+        "medical treatment",
+        "surgery costs",
+        "expensive treatment",
+        "hospital bills",
+        "medical bills",
+        "medical expenses",
+        "health coverage",
+        "healthcare support",
+        "hospital care",
+        "treatment costs"
+      ],
+      "regions": [
+        "Telangana"
+      ],
+      "eligibility_checks": [
+        "The Telangana district page names BPL card families as beneficiaries.",
+        "Treatment is through empanelled hospitals and listed medical packages; confirm that your condition and hospital are covered.",
+        "The district page lists the scheme period as 9 Dec 2023 to 9 Dec 2028; verify current service availability and terms with the Trust or hospital."
+      ],
+      "documents": [
+        "BPL card or details for status verification; confirm the required documents with the Trust or hospital.",
+        "Ask the hospital or Trust what medical records are needed for the relevant treatment package."
+      ],
+      "deadline_notes": "The district page lists the scheme period as 9 Dec 2023 to 9 Dec 2028. It does not state a separate patient application deadline; confirm current availability and process with the Trust or hospital.",
+      "application_steps": [
+        "Check the official Telangana district scheme page and confirm your BPL-card status with the Rajiv Aarogyasri Trust or an empanelled hospital.",
+        "Before treatment, ask whether the hospital and treatment package are currently covered and what records are required."
+      ],
+      "source_name": "Suryapet District Administration — Cheyutha Scheme",
+      "source_url": "https://suryapet.telangana.gov.in/scheme/cheyutha-scheme/",
+      "last_verified_on": "2026-10-26",
+      "status": "published",
+      "updated_at": "2026-10-24 15:35:42.618564"
+    },
+    {
+      "name": "Telangana ePASS Post Matric Scholarships",
+      "description": "Telangana ePASS administers Post Matric Scholarships for eligible students from specified welfare categories. This is a possible lead, not an eligibility decision; confirm the current rules and application details on the official portal.",
+      "category": "Education scholarship",
+      "needs": [
+        "college fees",
+        "college fee",
+        "tuition",
+        "post matric scholarship",
+        "scholarship for college"
+      ],
+      "regions": [
+        "Telangana"
+      ],
+      "eligibility_checks": [
+        "For SC students, annual family income must be ₹2.5 lakh or below.",
+        "For ST students, annual family income must be ₹2 lakh or below.",
+        "For BC, EBC and Minority students, ePASS lists rural income up to ₹1.5 lakh and urban income up to ₹2 lakh per year.",
+        "For Disabled Welfare students, parental income must be ₹1 lakh or below.",
+        "Part-time, online and correspondence courses, and sponsored, management-quota or spot admissions are excluded.",
+        "For renewal, the portal lists 75% attendance at the end of each quarter and promotion to the next academic year.",
+        "Confirm the course, college, category and current academic-year rules on ePASS before applying.",
+        "The portal lists category and course exceptions, including special EBC conditions; verify your exact case on ePASS."
+      ],
+      "documents": [
+        "For a 2026–27 fresh application: SSC hall-ticket details, Aadhaar, MeeSeva caste certificate, and MeeSeva income certificate issued after 1 Apr 2025.",
+        "Mobile number for OTP, seven consecutive years of study/bonafide certificates, and CET allotment order for CET courses.",
+        "Scans requested include a passport photo and Aadhaar; bank passbook first page is not required for EBC students."
+      ],
+      "deadline_notes": "The portal lists 2026–27 fresh and renewal registration. Check ePASS for current availability and the applicable deadline; no closing date is confirmed here.",
+      "application_steps": [
+        "Confirm your welfare category, family income, course, college and admission type against the current rules.",
+        "Open Telangana ePASS and choose the 2026–27 Post Matric fresh or renewal registration that applies to you.",
+        "For fresh registration, prepare the listed certificates and scans; obtain caste and income certificates from MeeSeva.",
+        "After submitting, monitor ePASS and follow its document and college/university confirmation instructions."
+      ],
+      "source_name": "Telangana ePASS — Eligibility and scholarship information",
+      "source_url": "https://telanganaepass.cgg.gov.in/",
+      "last_verified_on": "2026-10-26",
+      "status": "published",
+      "updated_at": "2026-10-24 15:13:01.950630"
+    }
+  ],
+  "evaluation_methods": {
+    "keyword_baseline": "current phrase matcher",
+    "concept_matcher": "curated concept lexicon in nlp_experiment.py",
+    "tfidf_threshold": 0.15,
+    "local_embeddings": "not part of this frozen comparison"
+  },
+  "production_recommendations_changed": true,
+  "approval_status": "pending supervisor/department approval; technical review accepted in principle",
+  "ncs_human_review_status": "pending"
+}
