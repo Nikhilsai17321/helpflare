@@ -37,10 +37,21 @@ PILOT_CSV_FIELDS = (
 PILOT_CASE_ID = re.compile(r"RW-[0-9]{4,}")
 PILOT_REVIEWER_ID = re.compile(r"R-[0-9]{2,6}")
 PILOT_ADJUDICATOR_ID = re.compile(r"A-[0-9]{2,6}")
+DIRECT_IDENTIFIER_PATTERNS = (
+    re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
+    re.compile(r"(?<!\d)(?:\+91[\s.-]?)?[6-9](?:[\s.-]?\d){9}(?!\d)"),
+    re.compile(r"(?:aadhaar|aadhar).*?\d{4}[\s-]?\d{4}[\s-]?\d{4}", re.IGNORECASE),
+    re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"),
+)
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{(ROOT / 'instance' / 'helpflare.db').as_posix()}")
 ENGINE_OPTIONS = {"pool_pre_ping": True}
 if DATABASE_URL.startswith("sqlite:"):
     ENGINE_OPTIONS["connect_args"] = {"check_same_thread": False}
+
+
+def _contains_direct_identifiers(value: str) -> bool:
+    # shortcut: catches common direct identifiers only; use a reviewed PII detector before real participant data.
+    return any(pattern.search(value) for pattern in DIRECT_IDENTIFIER_PATTERNS)
 
 CONCEPT_ALIASES = {
     "education_costs": (
@@ -500,6 +511,15 @@ def _read_pilot_cases(pilot_csv: Path, available: set[str]) -> list[BenchmarkCas
                 if row["deidentified"].strip().casefold() != "yes":
                     raise SystemExit(f"Pilot CSV row {line_number} is missing a de-identification attestation.")
 
+                free_text = (
+                    row["description"].strip(), row["region"].strip(),
+                    row["reviewer_1_rationale"].strip(), row["reviewer_2_rationale"].strip(),
+                    row["adjudication_rationale"].strip(),
+                )
+                if any(_contains_direct_identifiers(value) for value in free_text):
+                    raise SystemExit(
+                        f"Pilot CSV row {line_number} free-text fields may contain direct contact or government-ID details; remove them before evaluation."
+                    )
                 description = row["description"].strip()
                 if not 1 <= len(description) <= 1200:
                     raise SystemExit(f"Pilot CSV row {line_number} description must be 1–1,200 characters.")

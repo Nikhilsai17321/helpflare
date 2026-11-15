@@ -16,6 +16,12 @@ The website and Android client require a user account. Users can create one from
 - Transparent keyword matching for live recommendations. Leads are ordered by keyword overlap; this is not a probability or eligibility score. Offline NLP experiments compare the phrase matcher, a curated concept lexicon, and a local TF-IDF text-similarity model; they do not change live ranking or save descriptions.
 - Situation descriptions and optional eligibility answers are processed for the request and are not written to the database. Screening is preliminary and does not replace the issuer's eligibility decision.
 
+## Project handover documents
+
+- [System architecture](SYSTEM_ARCHITECTURE.md), [database schema](DATABASE_SCHEMA.md), and [security notes](SECURITY.md).
+- [Test report](TEST_REPORT.md), [deployment guide](DEPLOYMENT_GUIDE.md), and [change log](CHANGELOG.md).
+- [Pre-pilot readiness audit](PRE_PILOT_READINESS.md), [pilot operations checklist](PILOT_OPERATIONS.md), and [approval draft](PILOT_APPROVAL_DRAFT.md). Pilot recruitment/data collection remain unauthorized until human and department approvals are recorded.
+
 ## Run the website on Windows
 
 Open PowerShell in this folder:

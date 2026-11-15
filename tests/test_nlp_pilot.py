@@ -166,6 +166,23 @@ class PilotEvaluationChecks(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "1–1,200 characters"):
             _read_pilot_cases(path, {"Example A"})
 
+    def test_rejects_common_direct_identifiers_without_echoing_them(self):
+        for sensitive_text in (
+            "Please contact me at person@example.test",
+            "My mobile number is 98765 43210",
+            "My Aadhaar number is 1234 5678 9012",
+            "My PAN is ABCDE1234F",
+        ):
+            with self.subTest(identifier_type=sensitive_text.split()[0]):
+                path = self.write_pilot([pilot_row(description=f"I need housing help. {sensitive_text}")])
+                with self.assertRaisesRegex(SystemExit, "direct contact or government-ID details") as error:
+                    _read_pilot_cases(path, {"Example A"})
+                self.assertNotIn(sensitive_text, str(error.exception))
+
+        rationale = self.write_pilot([pilot_row(reviewer_1_rationale="Contact: person@example.test")])
+        with self.assertRaisesRegex(SystemExit, "free-text fields may contain"):
+            _read_pilot_cases(rationale, {"Example A"})
+
     def test_unknown_pilot_labels_are_not_echoed_to_terminal(self):
         sensitive_text = "reviewer@example.com"
         with self.assertRaises(SystemExit) as error:
