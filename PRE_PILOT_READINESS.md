@@ -29,7 +29,8 @@ The application is suitable for a classroom/demo review and for further controll
 - Local database has four published catalogue entries and matches the freeze snapshot.
 - `python -m py_compile app.py matching.py nlp_experiment.py manage_db.py wsgi.py` passed.
 - `python -m unittest discover -s tests -v`: 37 tests passed.
-- A local Android debug build was attempted offline with and without a persistent daemon; Gradle failed to connect to its daemon before compilation. Android build verification remains pending.
+- Android debug APK built successfully offline with Gradle 9.6 and the Android Studio JBR after pointing `ANDROID_HOME` and `ANDROID_SDK_ROOT` to the installed SDK. The APK was generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
+- `adb devices` could not start the local ADB server in this environment; installing/running the APK and target-device/browser checks remain pending. Release build/signing and a deployed HTTPS API are not configured.
 
 ## Findings and required follow-up
 
@@ -63,7 +64,9 @@ Live recommendations remain transparent phrase matching with curated catalogue t
 - [ ] Supervisor/department approval and participant scope/consent decisions.
 - [ ] Approved restricted evaluation storage and verified ACLs.
 - [ ] Deployment log, HTTPS, MySQL recovery and deletion/withdrawal checks.
-- [ ] Final target-browser, Android build, and release verification. The latest local debug build attempt failed before compilation because the Gradle client could not connect to its daemon.
+- [x] Android debug APK compiles successfully.
+- [ ] Install/run on emulator or target device; ADB server could not start in this environment.
+- [ ] Final target-browser and Android release verification, including deployed HTTPS endpoint and release signing.
 
 ## Git handover
 

@@ -27,7 +27,8 @@ Result: passed.
 - Pilot evaluator intentionally stops because NCS human review and supervisor/department approval are pending.
 - The backup test uses a temporary synthetic database; it does not verify backups of the actual application database or MySQL.
 - No live browser, deployed HTTPS endpoint, production log pipeline, or Android release build was verified in this run.
-- A local Android debug build was attempted with Gradle 9.6, offline and without the daemon; Gradle could not connect to its single-use daemon and failed before compilation. The failure appears environmental, so the current Android source/build is not verified by this run.
+- Android debug build: `assembleDebug` passed offline with Gradle 9.6 and Android Studio JBR, after setting `ANDROID_HOME` and `ANDROID_SDK_ROOT` to `C:\Users\saik4\AppData\Local\Android\Sdk`. The resulting APK is `android/app/build/outputs/apk/debug/app-debug.apk` (902,373 bytes).
+- The first build attempt failed because the shell had an inaccessible sandbox SDK path. With the actual SDK path, Gradle completed successfully. `adb devices` could not start the local ADB server in this environment, so installing/running the APK on an emulator or device was not verified.
 
 ## Interpretation
 

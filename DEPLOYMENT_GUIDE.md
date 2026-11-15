@@ -36,6 +36,18 @@ Local default: SQLite at `instance/helpflare.db`. MySQL is supported via `DATABA
 
 Use Android Studio and the bundled JBR. For a debug build, the emulator points to `10.0.2.2`. Release build requires a real HTTPS API URL and approved signing configuration. Do not ship a debug build as a production release.
 
+PowerShell debug build (adjust the SDK location if Android Studio uses a different path):
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+cd android
+.\gradlew.bat --offline --no-daemon assembleDebug
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. The offline build was verified on 15 November 2026; emulator/device installation still needs a working ADB server.
+
 ## Release checks
 
 - Run the automated tests and Python compilation listed in `TEST_REPORT.md`.
