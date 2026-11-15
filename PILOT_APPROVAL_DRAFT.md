@@ -27,13 +27,15 @@ Approval is requested to run a small, read-only evaluation of HelpFlare's curren
 | Reports expose no participant descriptions or identifiers | Code check: pilot output contains aggregate metrics, sample/version counts, agreement counts, and opaque IDs only. |
 | Failed privacy or freeze checks stop pilot evaluation | Verified by tests: missing consent, de-identification, changed checksums, pending NCS review, and pending supervisor approval stop the run. |
 
-**Verification run:** 34 automated tests passed on 15 November 2026. The actual project database matched the current freeze; the pilot gate correctly stopped because NCS human verification is pending.
+**Verification run:** 35 automated tests passed on 15 November 2026. The actual project database matched the current freeze; the pilot gate correctly stopped because NCS human verification is pending.
 
 The status table is an engineering work record, not evidence of supervisor approval. Any item marked pending must be completed before pilot execution.
 
 The pilot gate's approval and NCS review fields are local declarations in the freeze JSON, not signed credentials. They prevent accidental runs with pending status or changed files; they are not tamper-proof evidence. The Git repository has no remote backup. Restrict write access to the project and freeze file, and retain the completed signed approval separately in an approved restricted location before any pilot.
 
-The current catalogue includes ePASS, Cheyutha, PMAY-U 2.0, and National Career Service (NCS). NCS is a newly added employment and career-service lead; its source and wording have been checked against the official NCS portal, but its usefulness and match quality have not yet been independently reviewed by pilot reviewers. Include it as a candidate label only after reviewers confirm the entry and the catalogue snapshot is refreshed. The official NCS site says registration, job applications, and interview processing are free; it also links to an AI Resume Builder. The HelpFlare entry warns users not to pay recruitment fees.
+The current catalogue includes ePASS, Cheyutha, PMAY-U 2.0, and National Career Service (NCS). NCS is a newly added employment and career-service lead. A technical desk recheck on 15 November 2026 confirmed that the [official NCS portal](https://www.ncs.gov.in/) describes job search, job matching, career content, counselling, job-fair information, and an AI Resume Builder. The [official job-seeker FAQ](https://www.ncs.gov.in/job-seeker/_layouts/15/ncsp/faqs.aspx) says registration, job applications, and interview processing are free; it notes counselling may be charged up to ₹200. The current HelpFlare wording makes only the scoped free-service claim and warns users not to pay recruitment fees. Existing automated checks cover job/resume matching; the additional job-fair and unrelated-need smoke test is included in the current code review. This is technical evidence only: an independent human reviewer must still complete the checklist below before NCS can be admitted as a human-reviewed evaluation label.
+
+This technical desk recheck does not replace independent human review of the catalogue wording, user usefulness, or match quality.
 
 ### NCS entry review checklist — human reviewer to complete
 

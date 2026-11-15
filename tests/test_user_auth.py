@@ -95,6 +95,15 @@ class UserAuthChecks(unittest.TestCase):
                 self.assertEqual(response.status_code, 200, response.get_json())
                 self.assertIn(expected_name, {item["name"] for item in response.get_json()["matches"]})
 
+    def test_ncs_job_fair_matches_but_unrelated_grocery_need_does_not(self):
+        self.assertEqual(self.register().status_code, 201)
+        job_fair = self.client.post("/api/recommendations", json={"situation": "I am looking for an upcoming job fair."})
+        self.assertEqual(job_fair.status_code, 200, job_fair.get_json())
+        self.assertIn("National Career Service (NCS)", {item["name"] for item in job_fair.get_json()["matches"]})
+        unrelated = self.client.post("/api/recommendations", json={"situation": "I need help getting groceries this week."})
+        self.assertEqual(unrelated.status_code, 200, unrelated.get_json())
+        self.assertNotIn("National Career Service (NCS)", {item["name"] for item in unrelated.get_json()["matches"]})
+
     def test_health_and_public_login_page_remain_available_without_auth(self):
         page = self.client.get("/login")
         self.assertEqual(page.status_code, 200)
