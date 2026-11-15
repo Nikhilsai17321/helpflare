@@ -27,6 +27,7 @@ Result: passed.
 - Pilot evaluator intentionally stops because NCS human review and supervisor/department approval are pending.
 - The backup test uses a temporary synthetic database; it does not verify backups of the actual application database or MySQL.
 - No live browser, deployed HTTPS endpoint, production log pipeline, or Android release build was verified in this run.
+- A local Android debug build was attempted with Gradle 9.6, offline and without the daemon; Gradle could not connect to its single-use daemon and failed before compilation. The failure appears environmental, so the current Android source/build is not verified by this run.
 
 ## Interpretation
 

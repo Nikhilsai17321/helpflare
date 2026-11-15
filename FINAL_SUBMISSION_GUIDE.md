@@ -1,0 +1,30 @@
+# HelpFlare final submission and demo guide
+
+## What is ready to present
+
+HelpFlare is ready to demonstrate as a software project: a browser finder and Android client use the same Flask API, users can register/sign in/sign out, and the catalogue currently includes ePASS, Cheyutha health coverage, PMAY-U 2.0 housing support, and National Career Service (NCS). Recommendations are leads based on phrase matching; they are not eligibility decisions or promises of service.
+
+The automated test suite passes (37 tests), and the technical handover docs are in the project root. The current branch is `codex/pre-pilot-readiness`; latest commit: `e452460`.
+
+## Suggested live demonstration
+
+1. Start the local service using the Windows instructions in [README.md](README.md).
+2. Open `http://127.0.0.1:5000`, create a demo account, sign in, and show sign-out/sign-in.
+3. Try these non-personal example descriptions separately:
+   - `I need help finding a job and improving my resume.` → NCS employment/career lead.
+   - `I need housing support to build an affordable home in a city.` → PMAY-U 2.0 candidate.
+   - `I need help paying for college fees.` → ePASS scholarship candidate.
+   - `I need health coverage for treatment.` → Cheyutha health coverage candidate.
+4. Open each result’s official source link and explain that current details and eligibility must be checked with the program authority.
+5. If Android Studio is available, launch the emulator build and repeat one example through the Android client.
+6. Show `/admin` only if you have configured a separate admin password; demonstrate that catalogue administration is separately protected.
+
+Use only the synthetic examples above. Do not enter real people's personal circumstances during a classroom demonstration.
+
+## Be transparent about evaluation status
+
+This submission is a technical/demo review. The proposed real-user pilot has **not** been authorized: independent NCS human review and supervisor/department decisions are pending. Do not describe synthetic benchmark results as real-world accuracy, and do not claim participant testing or formal approval.
+
+## Remaining after submission
+
+Before any future participant study: obtain the real approvals; define participant scope and consent; verify private storage/ACLs, logs, retention/withdrawal/deletion, and production-database recovery; then perform target-browser and Android release checks. Track the work in [PRE_PILOT_READINESS.md](PRE_PILOT_READINESS.md) and [PILOT_OPERATIONS.md](PILOT_OPERATIONS.md).

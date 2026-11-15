@@ -27,6 +27,7 @@ The application is suitable for a classroom/demo review and for further controll
 - Local database has four published catalogue entries and matches the freeze snapshot.
 - `python -m py_compile app.py matching.py nlp_experiment.py manage_db.py wsgi.py` passed.
 - `python -m unittest discover -s tests -v`: 37 tests passed.
+- A local Android debug build was attempted offline with and without a persistent daemon; Gradle failed to connect to its daemon before compilation. Android build verification remains pending.
 
 ## Findings and required follow-up
 
@@ -55,11 +56,12 @@ Live recommendations remain transparent phrase matching with curated catalogue t
 - [x] Catalogue entries for ePASS, Cheyutha, PMAY-U 2.0, and NCS included.
 - [x] Automated suite and Python compilation pass.
 - [x] Architecture, schema, security, deployment, test, change, and pilot docs added.
+- [x] Final-submission/demo guide added with synthetic test prompts and pilot status disclosure.
 - [ ] Independent NCS human review.
 - [ ] Supervisor/department approval and participant scope/consent decisions.
 - [ ] Approved restricted evaluation storage and verified ACLs.
 - [ ] Deployment log, HTTPS, MySQL recovery and deletion/withdrawal checks.
-- [ ] Final target-browser and Android release verification.
+- [ ] Final target-browser, Android build, and release verification. The latest local debug build attempt failed before compilation because the Gradle client could not connect to its daemon.
 
 ## Git handover
 

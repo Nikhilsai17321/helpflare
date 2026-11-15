@@ -20,7 +20,7 @@ The website and Android client require a user account. Users can create one from
 
 - [System architecture](SYSTEM_ARCHITECTURE.md), [database schema](DATABASE_SCHEMA.md), and [security notes](SECURITY.md).
 - [Test report](TEST_REPORT.md), [deployment guide](DEPLOYMENT_GUIDE.md), and [change log](CHANGELOG.md).
-- [Pre-pilot readiness audit](PRE_PILOT_READINESS.md), [pilot operations checklist](PILOT_OPERATIONS.md), and [approval draft](PILOT_APPROVAL_DRAFT.md). Pilot recruitment/data collection remain unauthorized until human and department approvals are recorded.
+- [Final submission/demo guide](FINAL_SUBMISSION_GUIDE.md), [pre-pilot readiness audit](PRE_PILOT_READINESS.md), [pilot operations checklist](PILOT_OPERATIONS.md), and [approval draft](PILOT_APPROVAL_DRAFT.md). Pilot recruitment/data collection remain unauthorized until human and department approvals are recorded.
 
 ## Run the website on Windows
 
