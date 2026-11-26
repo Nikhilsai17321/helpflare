@@ -241,6 +241,38 @@ public final class MainActivity extends Activity {
         TextView regionNote = label("Without a region, support from any listed area may appear. Check the location details.", 11, MUTED, false);
         form.addView(regionNote, topMargin(dp(5)));
 
+        form.addView(label("TRY A SAMPLE", 11, GREEN, true), topMargin(dp(14)));
+        android.widget.HorizontalScrollView sampleScroll = new android.widget.HorizontalScrollView(this);
+        sampleScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout sampleRow = new LinearLayout(this);
+        sampleRow.setOrientation(LinearLayout.HORIZONTAL);
+        sampleScroll.addView(sampleRow, new android.widget.HorizontalScrollView.LayoutParams(-2, -2));
+        String[][] samples = {
+                {"College fees", "I am a student and cannot afford my college fees."},
+                {"College scholarship", "I need a scholarship for college."},
+                {"Health coverage", "I need health coverage for hospital treatment."},
+                {"Housing support", "I need affordable urban housing support."},
+                {"Job and resume", "I need help finding a job and improving my resume."}
+        };
+        for (String[] sample : samples) {
+            Button sampleButton = new Button(this);
+            sampleButton.setText(sample[0]);
+            sampleButton.setTextColor(GREEN);
+            sampleButton.setTextSize(11);
+            sampleButton.setAllCaps(false);
+            sampleButton.setMinHeight(dp(38));
+            sampleButton.setBackground(round(Color.rgb(237, 244, 237), 10));
+            LinearLayout.LayoutParams sampleParams = new LinearLayout.LayoutParams(-2, -2);
+            sampleParams.rightMargin = dp(8);
+            sampleRow.addView(sampleButton, sampleParams);
+            sampleButton.setOnClickListener(view -> {
+                situationInput.setText(sample[1]);
+                regionInput.setText("Telangana");
+                situationInput.setSelection(situationInput.length());
+            });
+        }
+        form.addView(sampleScroll, topMargin(dp(4)));
+
         Button screeningToggle = new Button(this);
         screeningToggle.setText("Optional eligibility questions  +");
         screeningToggle.setTextColor(GREEN);

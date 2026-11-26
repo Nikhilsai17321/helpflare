@@ -85,15 +85,33 @@ class UserAuthChecks(unittest.TestCase):
         self.assertEqual(self.register().status_code, 201)
         cases = (
             ("I cannot afford my college tuition", "Telangana ePASS Post Matric Scholarships"),
+            ("I am a student and cannot afford my college fees.", "Telangana ePASS Post Matric Scholarships"),
+            ("I need a scholarship for college.", "Telangana ePASS Post Matric Scholarships"),
             ("My family needs help with medical expenses and health coverage", "Telangana Cheyutha Health Coverage"),
+            ("I need health coverage for hospital treatment.", "Telangana Cheyutha Health Coverage"),
             ("I need affordable housing or help buying a home", "Pradhan Mantri Awas Yojana–Urban 2.0 (PMAY-U 2.0)"),
+            ("I need affordable urban housing support.", "Pradhan Mantri Awas Yojana–Urban 2.0 (PMAY-U 2.0)"),
             ("I need help finding a job and improving my resume", "National Career Service (NCS)"),
+            ("I need help finding a job and improving my resume.", "National Career Service (NCS)"),
         )
         for situation, expected_name in cases:
             with self.subTest(program=expected_name):
                 response = self.client.post("/api/recommendations", json={"situation": situation})
                 self.assertEqual(response.status_code, 200, response.get_json())
                 self.assertIn(expected_name, {item["name"] for item in response.get_json()["matches"]})
+
+    def test_website_has_sample_prompts_for_all_current_catalogue_areas(self):
+        self.assertEqual(self.register().status_code, 201)
+        page = self.client.get("/").get_data(as_text=True)
+        for prompt in (
+            "I am a student and cannot afford my college fees.",
+            "I need a scholarship for college.",
+            "I need health coverage for hospital treatment.",
+            "I need affordable urban housing support.",
+            "I need help finding a job and improving my resume.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertIn(f'data-example="{prompt}"', page)
 
     def test_ncs_job_fair_matches_but_unrelated_grocery_need_does_not(self):
         self.assertEqual(self.register().status_code, 201)

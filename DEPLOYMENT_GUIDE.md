@@ -46,7 +46,7 @@ cd android
 .\gradlew.bat --offline --no-daemon assembleDebug
 ```
 
-The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. The offline build and emulator smoke test (registration plus an NCS recommendation request) were verified on 15 November 2026. A physical-device check has not been done.
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. A prior debug build and an earlier emulator smoke test were verified, but a complete sign-in/recommendation flow on the latest build and a physical-device check are not verified. The emulator could not be relaunched in the latest environment. There is no stable HTTPS API URL, public host, domain, or release signing configuration, so this APK is for local demonstration only.
 
 ## Release checks
 

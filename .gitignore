@@ -23,3 +23,9 @@ android/**/build/
 android/.idea/
 android/.kotlin/
 
+# Local IDE and presentation/build artifacts (not part of the web deployment).
+.idea/
+*.iml
+*.apk
+/presentation-output/
+

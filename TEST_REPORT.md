@@ -1,6 +1,6 @@
 # HelpFlare test report
 
-**Run date:** 15 November 2026  
+**Run date:** 26 November 2026
 **Result:** Passed
 
 ## Automated checks
@@ -11,7 +11,7 @@ Command:
 python -m unittest discover -s tests -v
 ```
 
-Result: **37 tests passed**. Coverage includes authentication and CSRF, admin protections, input/eligibility validation, phrase and region matching, NCS job/resume/job-fair relevance, offline NLP behavior, pilot CSV/privacy/freeze checks, and synthetic SQLite backup/restore.
+Result: **38 tests passed**. Coverage includes authentication and CSRF, admin protections, input/eligibility validation, phrase and region matching, NCS job/resume/job-fair relevance, offline NLP behavior, pilot CSV/privacy/freeze checks, and synthetic SQLite backup/restore.
 
 Python source compilation:
 
@@ -26,11 +26,11 @@ Result: passed.
 - Local SQLite catalogue: four published programs; catalogue matches `nlp_pilot_freeze.json`.
 - Pilot evaluator intentionally stops because NCS human review and supervisor/department approval are pending.
 - The backup test uses a temporary synthetic database; it does not verify backups of the actual application database or MySQL.
-- No live browser, deployed HTTPS endpoint, production log pipeline, or Android release build was verified in this run.
-- Android debug build: `assembleDebug` passed offline with Gradle 9.6 and Android Studio JBR, after setting `ANDROID_HOME` and `ANDROID_SDK_ROOT` to `C:\Users\saik4\AppData\Local\Android\Sdk`. APK: `android/app/build/outputs/apk/debug/app-debug.apk` (902,373 bytes).
-- Android emulator smoke test passed on `emulator-5554`: installed/launched the APK, registered a disposable account against a fresh temporary SQLite database, submitted a synthetic job/resume query, and observed the NCS result. The test backend and database were stopped/removed, and app data was cleared after the test. The APK remains installed in the emulator at the clean sign-in screen.
-- The initial ADB failure was caused by restricted local process/socket access. ADB worked outside the sandbox; no physical device was accessed.
+- No public HTTPS endpoint, production log pipeline, or signed Android release was verified in this run. The owner has no domain or hosting account configured.
+- Android debug build: the latest recorded `assembleDebug` succeeded with Gradle 9.6 and Android Studio JBR, using `ANDROID_HOME` and `ANDROID_SDK_ROOT` at `C:\Users\saik4\AppData\Local\Android\Sdk`. A LAN demo build used a temporary Wi-Fi address; it is not a stable or public endpoint.
+- A previous emulator smoke test passed against an earlier debug build. A complete sign-in/recommendation flow on the current build is not verified. The emulator could not be relaunched in the latest environment, and no physical phone was tested.
+- Release signing, stable HTTPS API configuration, production database backup/restore, and public hosting remain pending.
 
 ## Interpretation
 
-Passing unit/integration tests show the covered behaviors work in the test environment. They do not establish live deployment security, external service availability, real-world recommendation accuracy, participant privacy, or eligibility.
+Passing unit/integration tests show the covered behaviors work in the test environment. They do not establish live deployment security, external service availability, real-world recommendation accuracy, participant privacy, or eligibility. Participant recruitment and pilot data collection remain unauthorized.

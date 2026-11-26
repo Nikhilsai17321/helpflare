@@ -4,7 +4,7 @@
 
 HelpFlare is ready to demonstrate as a software project: a browser finder and Android client use the same Flask API, users can register/sign in/sign out, and the catalogue currently includes ePASS, Cheyutha health coverage, PMAY-U 2.0 housing support, and National Career Service (NCS). Recommendations are leads based on phrase matching; they are not eligibility decisions or promises of service.
 
-The automated test suite passes (37 tests), the offline Android debug APK builds, and emulator registration plus an NCS recommendation smoke test passed. The technical handover docs are in the project root. The current branch is `codex/pre-pilot-readiness`.
+The automated test suite passed (38 tests on 26 November 2026), and an Android debug APK build has been recorded as successful. A previous emulator smoke test covered registration and an NCS recommendation, but a complete flow on the current build and a physical-phone test are not verified. Public deployment, HTTPS hosting, and Android release signing remain pending. The technical handover docs are in the project root.
 
 **Project-owner decision (15 November 2026):** Demo/submission readiness approved. This decision covers presenting the software project only; it does not authorize participant recruitment, pilot data collection, or replace independent NCS or supervisor/department review.
 
@@ -21,7 +21,7 @@ The automated test suite passes (37 tests), the offline Android debug APK builds
 5. If Android Studio is available, launch the emulator build and repeat one example through the Android client.
 6. Show `/admin` only if you have configured a separate admin password; demonstrate that catalogue administration is separately protected.
 
-For Android, build the debug APK using [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). The APK was exercised on an emulator using synthetic data; a physical-device check has not been done.
+For Android, build the debug APK using [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). The APK is for a controlled demo only. It needs a reachable backend; a temporary local Wi-Fi address works only on a network that can reach the laptop. No stable HTTPS host or domain is configured, and a physical-device check has not been done.
 
 Use only the synthetic examples above. Do not enter real people's personal circumstances during a classroom demonstration.
 
