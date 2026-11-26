@@ -28,9 +28,21 @@ waitress-serve --listen=127.0.0.1:8000 --threads=32 wsgi:app
 
 Keep port 8000 private; configure exactly one trusted proxy to set forwarding headers, and verify HTTPS, cookie flags, logs, database permissions, and recovery on the target host. This small deployment uses a thread per open SSE stream and process-local throttling; it is not configured for horizontal scaling.
 
+## Render demo deployment
+
+Render web services have an ephemeral filesystem, so do not use the default SQLite database for a hosted deployment. Create a Render Postgres database and set the web service's `DATABASE_URL` to its **internal URL**, changing only the leading `postgres://` to `postgresql://`. SQLAlchemy needs the `postgresql://` scheme; the Psycopg 2 driver is included in `requirements.txt`.
+
+For a Render web service, use:
+
+- Build command: `python -m pip install -r requirements.txt`
+- Start command: `python render_start.py`
+- Health check path: `/api/health`
+
+Set `HELPFLARE_SECRET_KEY` to a stable generated secret, `HELPFLARE_COOKIE_SECURE=true`, and `HELPFLARE_BEHIND_PROXY=true`. Keep the service and database in the same region and use the database's internal URL. The free Render Postgres plan expires 30 days after creation and has no backups, so treat it as a short demo database only. Use a paid database for data that must persist beyond the demo period.
+
 ## Database selection
 
-Local default: SQLite at `instance/helpflare.db`. MySQL is supported via `DATABASE_URL`, e.g. `mysql+pymysql://.../helpflare`. Keep credentials in the environment, not source control. Run `python manage_db.py` once after selecting the database and before starting workers. Switching SQLite and MySQL does not copy data automatically.
+Local default: SQLite at `instance/helpflare.db`. MySQL and PostgreSQL are supported via `DATABASE_URL`. Keep credentials in the environment, not source control. Run `python manage_db.py` once after selecting the database and before starting workers. Switching database systems does not copy data automatically.
 
 ## Android
 
