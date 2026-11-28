@@ -5,10 +5,13 @@ plugins {
 }
 
 val debugApiUrl = providers.gradleProperty("helpflareDebugApiUrl")
-    .orElse("http://10.0.2.2:5000")
+    .orElse("https://helpflare.onrender.com")
     .get()
     .trimEnd('/')
-val releaseApiUrl = providers.gradleProperty("helpflareReleaseApiUrl").orElse("").get().trimEnd('/')
+val releaseApiUrl = providers.gradleProperty("helpflareReleaseApiUrl")
+    .orElse("https://helpflare.onrender.com")
+    .get()
+    .trimEnd('/')
 
 fun quotedBuildConfig(value: String) = "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
@@ -33,8 +36,8 @@ android {
         applicationId = "com.helpflare.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         buildConfigField("String", "API_BASE_URL", quotedBuildConfig(debugApiUrl))
     }
 
@@ -45,7 +48,7 @@ android {
     buildTypes {
         getByName("debug") {
             buildConfigField("String", "API_BASE_URL", quotedBuildConfig(debugApiUrl))
-            manifestPlaceholders["cleartextTraffic"] = "true"
+            manifestPlaceholders["cleartextTraffic"] = "false"
         }
         getByName("release") {
             buildConfigField("String", "API_BASE_URL", quotedBuildConfig(releaseApiUrl))
